@@ -1,0 +1,744 @@
+successfully downloaded text file (SHA: 7bd2ac4044be459eb8af14c4d983f0fc5b2ee9db)
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aurora · macOS görünümlü masaüstü</title>
+<style>
+  :root{
+    --bar-h: 26px;
+    --accent: #0a84ff;
+    --glass: rgba(28,28,32,.55);
+    --glass-strong: rgba(38,38,44,.72);
+    --text: #f5f5f7;
+    --muted: rgba(245,245,247,.62);
+    --radius: 14px;
+    --shadow: 0 22px 70px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.25);
+  }
+  *{ box-sizing: border-box; margin:0; padding:0; }
+  html,body{ height:100%; overflow:hidden; }
+  body{
+    font-family: -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    background:#101018;
+  }
+
+  /* ---------- DESKTOP ---------- */
+  #desktop{
+    position:fixed; inset:0;
+    background:
+      radial-gradient(1200px 700px at 78% 18%, #ff8a5c 0%, transparent 55%),
+      radial-gradient(900px 700px at 18% 22%, #6d5bd0 0%, transparent 60%),
+      radial-gradient(1100px 800px at 52% 88%, #1f8fa8 0%, transparent 62%),
+      linear-gradient(160deg,#1b1436 0%, #2a1d4a 35%, #43265a 60%, #7a3a56 100%);
+    background-size:cover;
+  }
+  #desktop::after{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(circle at 50% 40%, transparent 40%, rgba(0,0,0,.35) 100%);
+    pointer-events:none;
+  }
+
+  /* ---------- MENU BAR ---------- */
+  #menubar{
+    position:fixed; top:0; left:0; right:0; height:var(--bar-h);
+    display:flex; align-items:center; gap:2px;
+    padding:0 10px;
+    background:rgba(18,18,22,.42);
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    font-size:13px; z-index:9000;
+  }
+  .mb-item{ padding:2px 9px; border-radius:5px; cursor:default; white-space:nowrap; }
+  .mb-item:hover{ background:rgba(255,255,255,.14); }
+  .mb-item.strong{ font-weight:600; }
+  .mb-right{ margin-left:auto; display:flex; align-items:center; gap:2px; }
+  .mb-icon{ display:flex; align-items:center; padding:2px 7px; border-radius:5px; cursor:pointer; }
+  .mb-icon:hover{ background:rgba(255,255,255,.14); }
+  .mb-icon svg{ width:16px; height:16px; fill:currentColor; }
+  .apple{ width:14px; height:14px; fill:currentColor; }
+  #clock{ font-variant-numeric: tabular-nums; }
+
+  /* ---------- DOCK ---------- */
+  #dockwrap{
+    position:fixed; left:50%; bottom:8px; transform:translateX(-50%);
+    z-index:8000; display:flex; justify-content:center;
+  }
+  #dock{
+    display:flex; align-items:flex-end; gap:6px;
+    padding:8px 10px 7px;
+    border-radius:24px;
+    background:var(--glass);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    border:1px solid rgba(255,255,255,.16);
+    box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.22);
+    transition: background .3s;
+  }
+  .dock-item{
+    position:relative; width:52px; height:52px; border-radius:13px;
+    cursor:pointer; transition: transform .16s cubic-bezier(.2,.8,.3,1.4), margin .16s;
+    transform-origin:bottom center;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .dock-item:hover{ transform: translateY(-10px) scale(1.28); margin:0 8px; }
+  .dock-item:active{ transform: translateY(-6px) scale(1.14); }
+  .dock-item svg{ width:100%; height:100%; border-radius:13px; box-shadow:0 4px 10px rgba(0,0,0,.35); }
+  .dock-item .dot{
+    position:absolute; bottom:-6px; left:50%; transform:translateX(-50%);
+    width:4px; height:4px; border-radius:50%; background:rgba(255,255,255,.85);
+    opacity:0; transition:opacity .2s;
+  }
+  .dock-item.running .dot{ opacity:1; }
+  .dock-sep{ width:1px; height:44px; align-self:center; background:rgba(255,255,255,.18); margin:0 4px; }
+  .dock-tip{
+    position:absolute; bottom:calc(100% + 10px); left:50%; transform:translateX(-50%) translateY(4px);
+    background:rgba(30,30,36,.92); color:#fff; font-size:12px; padding:4px 9px;
+    border-radius:7px; white-space:nowrap; opacity:0; pointer-events:none;
+    transition:opacity .15s, transform .15s; border:1px solid rgba(255,255,255,.14);
+  }
+  .dock-item:hover .dock-tip{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* ---------- WINDOWS ---------- */
+  .window{
+    position:absolute; min-width:380px; min-height:240px;
+    background:rgba(30,30,34,.88);
+    backdrop-filter: blur(34px) saturate(180%);
+    -webkit-backdrop-filter: blur(34px) saturate(180%);
+    border-radius:12px; border:1px solid rgba(255,255,255,.14);
+    box-shadow: var(--shadow);
+    display:flex; flex-direction:column; overflow:hidden;
+    opacity:0; transform:scale(.92); pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;
+  }
+  .window.open{ opacity:1; transform:scale(1); pointer-events:auto; }
+  .window.min{ opacity:0; transform:scale(.85) translateY(40px); pointer-events:none; }
+  .win-titlebar{
+    height:38px; display:flex; align-items:center; gap:8px; padding:0 12px;
+    background:rgba(255,255,255,.05); border-bottom:1px solid rgba(255,255,255,.08);
+    cursor:grab; flex:none;
+  }
+  .win-titlebar:active{ cursor:grabbing; }
+  .lights{ display:flex; gap:8px; }
+  .light{ width:12px; height:12px; border-radius:50%; cursor:pointer; position:relative; }
+  .light.close{ background:#ff5f57; }
+  .light.min{ background:#febc2e; }
+  .light.max{ background:#28c840; }
+  .light:hover::after{ content:""; position:absolute; inset:0; border-radius:50%; filter:brightness(.8); }
+  .win-title{ flex:1; text-align:center; font-size:13px; font-weight:600; color:var(--muted); margin-right:60px; }
+  .win-body{ flex:1; overflow:auto; font-size:13px; }
+
+  /* Finder */
+  .finder{ display:flex; height:100%; }
+  .finder-side{
+    width:168px; flex:none; padding:12px 8px; background:rgba(255,255,255,.04);
+    border-right:1px solid rgba(255,255,255,.07); font-size:12.5px;
+  }
+  .finder-side h5{ font-size:11px; color:var(--muted); margin:10px 8px 6px; font-weight:600; }
+  .finder-side a{ display:flex; align-items:center; gap:8px; padding:5px 8px; border-radius:6px; color:var(--text); text-decoration:none; }
+  .finder-side a:hover{ background:rgba(255,255,255,.1); }
+  .finder-side a.active{ background:rgba(10,132,255,.35); }
+  .finder-main{ flex:1; padding:14px; }
+  .finder-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:14px; }
+  .file{ text-align:center; font-size:11.5px; color:var(--muted); cursor:default; }
+  .file .thumb{ height:54px; border-radius:8px; margin-bottom:6px; display:flex; align-items:center; justify-content:center; font-size:26px; background:rgba(255,255,255,.08); }
+  .file:hover .thumb{ background:rgba(255,255,255,.16); }
+
+  /* Notes */
+  .notes{ display:flex; height:100%; }
+  .notes-list{ width:190px; border-right:1px solid rgba(255,255,255,.08); padding:8px; overflow:auto; }
+  .note-item{ padding:9px 10px; border-radius:8px; margin-bottom:4px; cursor:pointer; }
+  .note-item:hover{ background:rgba(255,255,255,.07); }
+  .note-item.active{ background:#c7a00840; }
+  .note-item b{ display:block; font-size:12.5px; margin-bottom:2px; }
+  .note-item span{ font-size:11px; color:var(--muted); }
+  .note-editor{ flex:1; padding:22px 26px; }
+  .note-editor h2{ font-size:20px; margin-bottom:10px; outline:none; }
+  .note-editor p{ color:#d9d9de; line-height:1.65; outline:none; }
+
+  /* Calculator */
+  .calc{ padding:10px; display:flex; flex-direction:column; height:100%; background:rgba(20,20,22,.5); }
+  .calc-out{ text-align:right; font-size:38px; font-weight:300; padding:14px 12px 8px; min-height:70px; overflow:hidden; }
+  .calc-keys{ display:grid; grid-template-columns:repeat(4,1fr); gap:8px; flex:1; }
+  .calc-keys button{
+    border:none; border-radius:50%; font-size:20px; color:#fff; cursor:pointer;
+    background:rgba(255,255,255,.16); font-family:inherit; min-height:48px;
+  }
+  .calc-keys button:hover{ filter:brightness(1.25); }
+  .calc-keys .op{ background:#ff9f0a; }
+  .calc-keys .fn{ background:rgba(255,255,255,.32); color:#111; }
+  .calc-keys .wide{ border-radius:26px; grid-column:span 2; }
+
+  /* Safari */
+  .safari{ display:flex; flex-direction:column; height:100%; }
+  .safari-bar{ display:flex; gap:8px; padding:10px 14px; border-bottom:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.05); }
+  .safari-bar .url{ flex:1; height:30px; border-radius:8px; background:rgba(0,0,0,.28); display:flex; align-items:center; padding:0 12px; font-size:12px; color:var(--muted); }
+  .safari-page{ flex:1; overflow:auto; padding:28px 34px; background:linear-gradient(160deg,#f7f7fb,#e8e8f0); color:#1c1c1e; }
+  .safari-page h1{ font-size:26px; margin-bottom:6px; letter-spacing:-.4px; }
+  .safari-page .sub{ color:#6b6b73; font-size:13px; margin-bottom:20px; }
+  .safari-page .card{ display:flex; gap:14px; padding:14px; border-radius:14px; background:#fff; margin-bottom:10px; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .safari-page .badge{ width:40px; height:40px; flex:none; border-radius:10px; display:flex; align-items:center; justify-content:center; background:#eef1ff; font-size:20px; }
+  .safari-page b{ display:block; font-size:14px; }
+  .safari-page small{ color:#6b6b73; font-size:12px; }
+
+  /* ---------- SPOTLIGHT ---------- */
+  #spotlight{
+    position:fixed; top:22%; left:50%; transform:translateX(-50%) scale(.96);
+    width:min(620px,92vw); z-index:9500; opacity:0; pointer-events:none;
+    transition:opacity .16s, transform .16s;
+  }
+  #spotlight.open{ opacity:1; pointer-events:auto; transform:translateX(-50%) scale(1); }
+  .spot-box{
+    display:flex; align-items:center; gap:12px; padding:0 18px; height:62px;
+    background:rgba(40,40,46,.78); backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid rgba(255,255,255,.18); border-radius:16px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
+  }
+  .spot-box svg{ width:22px; height:22px; fill:var(--muted); flex:none; }
+  #spotInput{ flex:1; background:none; border:none; outline:none; color:var(--text); font-size:22px; font-family:inherit; }
+  #spotResults{
+    margin-top:10px; background:rgba(40,40,46,.82); backdrop-filter:blur(40px);
+    border:1px solid rgba(255,255,255,.16); border-radius:14px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+  .spot-row{ display:flex; align-items:center; gap:12px; padding:9px 14px; font-size:14px; cursor:pointer; }
+  .spot-row svg{ width:26px; height:26px; border-radius:6px; }
+  .spot-row .rsub{ margin-left:auto; font-size:11px; color:var(--muted); }
+  .spot-row.sel{ background:rgba(10,132,255,.85); }
+
+  /* ---------- LAUNCHPAD ---------- */
+  #launchpad{
+    position:fixed; inset:0; z-index:8500; display:grid;
+    grid-template-columns:repeat(6,120px); align-content:center; justify-content:center; gap:34px 26px;
+    background:rgba(20,20,26,.42); backdrop-filter:blur(36px) saturate(160%);
+    opacity:0; pointer-events:none; transition:opacity .2s;
+  }
+  #launchpad.open{ opacity:1; pointer-events:auto; }
+  .lp-item{ text-align:center; cursor:pointer; color:#fff; font-size:12.5px; }
+  .lp-item svg{ width:74px; height:74px; border-radius:17px; box-shadow:0 10px 26px rgba(0,0,0,.4); transition:transform .15s; }
+  .lp-item:hover svg{ transform:scale(1.08); }
+  .lp-item span{ display:block; margin-top:8px; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+
+  /* ---------- CONTROL CENTER ---------- */
+  #controlCenter{
+    position:fixed; top:34px; right:10px; width:320px; z-index:9400;
+    background:rgba(36,36,42,.8); backdrop-filter:blur(40px) saturate(180%);
+    border:1px solid rgba(255,255,255,.16); border-radius:18px; padding:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,.55);
+    display:grid; grid-template-columns:1fr 1fr; gap:10px;
+    opacity:0; transform:translateY(-8px); pointer-events:none; transition:.16s;
+  }
+  #controlCenter.open{ opacity:1; transform:none; pointer-events:auto; }
+  .cc-card{ background:rgba(255,255,255,.1); border-radius:12px; padding:10px 12px; font-size:12px; }
+  .cc-card.wide{ grid-column:span 2; }
+  .cc-row{ display:flex; align-items:center; gap:10px; padding:3px 0; }
+  .cc-row b{ font-weight:500; }
+  .cc-ico{ width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:rgba(255,255,255,.16); font-size:13px; flex:none; }
+  .sw{ margin-left:auto; width:34px; height:20px; border-radius:20px; background:rgba(255,255,255,.25); position:relative; cursor:pointer; transition:.2s; flex:none; }
+  .sw::after{ content:""; position:absolute; top:2px; left:2px; width:16px; height:16px; border-radius:50%; background:#fff; transition:.2s; }
+  .sw.on{ background:#34c759; }
+  .sw.on::after{ transform:translateX(14px); }
+  .cc-slider{ width:100%; accent-color:#fff; margin-top:6px; }
+  .cc-label{ font-size:11px; color:var(--muted); margin-bottom:4px; }
+
+  /* ---------- BOOT ---------- */
+  #boot{
+    position:fixed; inset:0; z-index:99999; background:#000;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:26px;
+    transition:opacity .7s ease;
+  }
+  #boot.done{ opacity:0; pointer-events:none; }
+  .boot-apple svg{ width:64px; height:64px; fill:#fff; }
+  .boot-bar{ width:180px; height:4px; border-radius:4px; background:rgba(255,255,255,.18); overflow:hidden; }
+  .boot-bar i{ display:block; height:100%; width:0; background:#fff; border-radius:4px; animation:boot 1.6s ease forwards; }
+  @keyframes boot{ to{ width:100%; } }
+
+  /* ---------- CONTEXT MENU ---------- */
+  #ctx{
+    position:fixed; z-index:9600; min-width:200px; padding:5px;
+    background:rgba(40,40,46,.86); backdrop-filter:blur(30px);
+    border:1px solid rgba(255,255,255,.16); border-radius:9px; font-size:13px;
+    box-shadow:0 18px 50px rgba(0,0,0,.5); display:none;
+  }
+  #ctx button{ display:block; width:100%; text-align:left; padding:6px 10px; border:none; background:none; color:var(--text); font:inherit; border-radius:5px; cursor:pointer; }
+  #ctx button:hover{ background:var(--accent); }
+  #ctx hr{ border:none; border-top:1px solid rgba(255,255,255,.12); margin:4px 6px; }
+
+  .toast{
+    position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px);
+    background:rgba(40,40,46,.9); border:1px solid rgba(255,255,255,.16);
+    padding:9px 16px; border-radius:11px; font-size:13px; z-index:9700;
+    opacity:0; transition:.2s; pointer-events:none;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Boot -->
+<div id="boot">
+  <div class="boot-apple">
+    <svg viewBox="0 0 24 24"><path d="M16.36 12.9c-.02-2.13 1.74-3.15 1.82-3.2-.99-1.45-2.53-1.65-3.08-1.67-1.31-.13-2.56.77-3.23.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.3 6.05c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.54.63-1.02 1.64-.89 2.6.95.07 1.91-.48 2.5-1.19z"/></svg>
+  </div>
+  <div class="boot-bar"><i></i></div>
+</div>
+
+<div id="desktop"></div>
+
+<!-- Menu bar -->
+<header id="menubar">
+  <span class="mb-item" id="appleBtn" style="padding:2px 10px">
+    <svg class="apple" viewBox="0 0 24 24"><path d="M16.36 12.9c-.02-2.13 1.74-3.15 1.82-3.2-.99-1.45-2.53-1.65-3.08-1.67-1.31-.13-2.56.77-3.23.77-.67 0-1.69-.75-2.78-.73-1.43.02-2.75.83-3.49 2.11-1.49 2.58-.38 6.4 1.07 8.49.71 1.02 1.55 2.17 2.66 2.13 1.07-.04 1.47-.69 2.76-.69 1.29 0 1.65.69 2.78.67 1.15-.02 1.88-1.04 2.58-2.07.81-1.18 1.14-2.32 1.16-2.38-.03-.01-2.23-.86-2.25-3.43zM14.3 6.05c.59-.71.99-1.7.88-2.69-.85.03-1.88.57-2.49 1.28-.54.63-1.02 1.64-.89 2.6.95.07 1.91-.48 2.5-1.19z"/></svg>
+  </span>
+  <span class="mb-item strong">Finder</span>
+  <span class="mb-item">Dosya</span>
+  <span class="mb-item">Düzen</span>
+  <span class="mb-item">Görünüm</span>
+  <span class="mb-item">Git</span>
+  <span class="mb-item">Pencere</span>
+  <span class="mb-item">Yardım</span>
+  <div class="mb-right">
+    <span class="mb-icon" title="Kontrol Merkezi" id="controlBtn">
+      <svg viewBox="0 0 24 24"><path d="M4 7h9a3 3 0 1 0 0 2H4zm18 0h-2a3 3 0 1 0 0 2h2zM4 17h2a3 3 0 1 0 0-2H4zm18 0h-9a3 3 0 1 0 0-2h9z"/></svg>
+    </span>
+    <span class="mb-icon" title="Wi-Fi">
+      <svg viewBox="0 0 24 24"><path d="M12 18.5a1.6 1.6 0 1 1 0-3.2 1.6 1.6 0 0 1 0 3.2zm-4.1-4.9 1.7 1.7a3.5 3.5 0 0 1 4.8 0l1.7-1.7a6.1 6.1 0 0 0-8.2 0zm-3.2-3.3 1.3 1.3a9.4 9.4 0 0 1 12 0l1.3-1.3a11.4 11.4 0 0 0-14.6 0z"/></svg>
+    </span>
+    <span class="mb-icon" title="Pil" style="gap:5px">
+      <svg viewBox="0 0 26 24" style="width:24px"><rect x="2" y="7" width="19" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="4" y="9" width="13" height="6" rx="1.5"/><rect x="22.4" y="10" width="2" height="4" rx="1"/></svg>
+      82%
+    </span>
+    <span class="mb-icon" title="Ara (Ctrl+K)" id="spotBtn">
+      <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.4 12.5l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+    </span>
+    <span class="mb-item" id="clock">--:--</span>
+  </div>
+</header>
+
+<!-- Window: Finder -->
+<section class="window" id="win-finder" style="left:110px; top:90px; width:760px; height:470px;">
+  <div class="win-titlebar" data-drag>
+    <div class="lights"><i class="light close" data-close></i><i class="light min" data-min></i><i class="light max" data-max></i></div>
+    <div class="win-title">Finder</div>
+  </div>
+  <div class="win-body">
+    <div class="finder">
+      <aside class="finder-side">
+        <h5>Favoriler</h5>
+        <a class="active"><span>🕐</span> Son Kullanılanlar</a>
+        <a><span>🖥️</span> Bu Bilgisayar</a>
+        <a><span>⬇️</span> İndirilenler</a>
+        <a><span>📄</span> Belgeler</a>
+        <a><span>🖥️</span> Masaüstü</a>
+        <h5>Etiketler</h5>
+        <a><span>🔴</span> Önemli</a>
+        <a><span>🟡</span> Bekliyor</a>
+      </aside>
+      <div class="finder-main">
+        <div class="finder-grid">
+          <div class="file"><div class="thumb">📁</div>Aurora</div>
+          <div class="file"><div class="thumb">📁</div>Projeler</div>
+          <div class="file"><div class="thumb">📁</div>Ekran Görüntüleri</div>
+          <div class="file"><div class="thumb">📄</div>okubeni.md</div>
+          <div class="file"><div class="thumb">🖼️</div>duvar.png</div>
+          <div class="file"><div class="thumb">📦</div>dock.zip</div>
+          <div class="file"><div class="thumb">📁</div>İndirilenler</div>
+          <div class="file"><div class="thumb">📄</div>notlar.txt</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Window: Notes -->
+<section class="window" id="win-notes" style="left:320px; top:150px; width:680px; height:430px;">
+  <div class="win-titlebar" data-drag>
+    <div class="lights"><i class="light close" data-close></i><i class="light min" data-min></i><i class="light max" data-max></i></div>
+    <div class="win-title">Notlar</div>
+  </div>
+  <div class="win-body">
+    <div class="notes">
+      <div class="notes-list">
+        <div class="note-item active"><b>Aurora fikirleri</b><span>Bugün 10:24</span></div>
+        <div class="note-item"><b>Kurulum adımları</b><span>Dün</span></div>
+        <div class="note-item"><b>Test notları</b><span>Dün</span></div>
+      </div>
+      <div class="note-editor">
+        <h2 contenteditable="true">Aurora fikirleri</h2>
+        <p contenteditable="true">macOS hissi için sadece duvar kağıdı yetmez; üst menü, dock ve pencere davranışı birlikte değişmeli.<br><br>• Dock: cam efekti + büyüyen simgeler<br>• Menü çubuğu: saat, pil, kontrol merkezi<br>• Spotlight: Ctrl+K ile arama<br>• Gerçek kurulum: PearUI veya Muelle, tek katman</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Window: Calculator -->
+<section class="window" id="win-calc" style="left:760px; top:200px; width:300px; height:430px;">
+  <div class="win-titlebar" data-drag>
+    <div class="lights"><i class="light close" data-close></i><i class="light min" data-min></i><i class="light max" data-max></i></div>
+    <div class="win-title">Hesap Makinesi</div>
+  </div>
+  <div class="win-body">
+    <div class="calc">
+      <div class="calc-out" id="calcOut">0</div>
+      <div class="calc-keys">
+        <button class="fn" data-k="ac">AC</button><button class="fn" data-k="sign">±</button><button class="fn" data-k="pct">%</button><button class="op" data-k="/">÷</button>
+        <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button class="op" data-k="*">×</button>
+        <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button class="op" data-k="-">−</button>
+        <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button class="op" data-k="+">+</button>
+        <button class="wide" data-k="0">0</button><button data-k=".">,</button><button class="op" data-k="=">=</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Window: Safari -->
+<section class="window" id="win-safari" style="left:230px; top:120px; width:820px; height:520px;">
+  <div class="win-titlebar" data-drag>
+    <div class="lights"><i class="light close" data-close></i><i class="light min" data-min></i><i class="light max" data-max></i></div>
+    <div class="win-title">Safari</div>
+  </div>
+  <div class="win-body">
+    <div class="safari">
+      <div class="safari-bar"><div class="url">🔒 Aurora.local / oneriler</div></div>
+      <div class="safari-page">
+        <h1>Apple görünümlü Windows</h1>
+        <div class="sub">Açık kaynak seçenekler · tek katman kuralı</div>
+        <div class="card"><div class="badge">🍎</div><div><b>PearUI</b><small>MIT lisans · üst menü + dock + Spotlight + kontrol merkezi. Tek tıkla kurulur, geri alınabilir.</small></div></div>
+        <div class="card"><div class="badge">🪟</div><div><b>Muelle</b><small>MIT lisans · sadece cam dock, büyütme ve pencere animasyonu. Daha hafif.</small></div></div>
+        <div class="card"><div class="badge">🌄</div><div><b>WinDynamicDesktop</b><small>MPL-2.0 · gündüz-gece geçişli macOS duvar kağıtları.</small></div></div>
+        <div class="card"><div class="badge">🖱️</div><div><b>apple_cursor</b><small>Orijinal macOS imleç seti.</small></div></div>
+        <div class="card"><div class="badge">📂</div><div><b>Files</b><small>Finder benzeri dosya yöneticisi, en olgun parça.</small></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Dock -->
+<div id="dockwrap">
+  <div id="dock"></div>
+</div>
+
+<!-- Spotlight -->
+<div id="spotlight">
+  <div class="spot-box">
+    <svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 1 0 4.4 12.5l5 5 1.4-1.4-5-5A7 7 0 0 0 10 3zm0 2a5 5 0 1 1 0 10 5 5 0 0 1 0-10z"/></svg>
+    <input id="spotInput" placeholder="Ara" autocomplete="off" spellcheck="false">
+  </div>
+  <div id="spotResults"></div>
+</div>
+
+<!-- Launchpad -->
+<div id="launchpad"></div>
+
+<!-- Control Center -->
+<div id="controlCenter">
+  <div class="cc-card wide">
+    <div class="cc-row"><span class="cc-ico">📶</span><b>Wi-Fi</b><i class="sw on"></i></div>
+    <div class="cc-row"><span class="cc-ico">🔵</span><b>Bluetooth</b><i class="sw on"></i></div>
+  </div>
+  <div class="cc-card">
+    <div class="cc-label">Parlaklık</div>
+    <input class="cc-slider" type="range" min="30" max="100" value="88" id="brightness">
+  </div>
+  <div class="cc-card">
+    <div class="cc-label">Ses</div>
+    <input class="cc-slider" type="range" min="0" max="100" value="60" id="volume">
+  </div>
+  <div class="cc-card wide">
+    <div class="cc-row"><span class="cc-ico">🌙</span><b>Koyu Mod</b><i class="sw on" id="darkSwitch"></i></div>
+    <div class="cc-row" style="margin-top:4px"><span class="cc-ico">🎯</span><b>Odak</b><i class="sw"></i></div>
+  </div>
+</div>
+
+<!-- Context menu -->
+<div id="ctx">
+  <button data-act="newfolder">Yeni Klasör</button>
+  <button data-act="getinfo">Bilgi Al</button>
+  <hr>
+  <button data-act="appearance">Görünümü Değiştir</button>
+  <button data-act="wallpaper">Duvar Kağıdını Değiştir</button>
+  <hr>
+  <button data-act="settings">Sistem Ayarları…</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- APP DEFINITIONS ---------------- */
+const ICONS = {
+  finder: `<svg viewBox="0 0 64 64"><defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb6ff"/><stop offset="1" stop-color="#0a6dff"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#fg)"/><path d="M14 40c8 6 28 6 36 0" stroke="#0b3f8a" stroke-width="2.5" fill="none" opacity=".35"/><circle cx="23" cy="26" r="3" fill="#fff"/><circle cx="41" cy="26" r="3" fill="#fff"/><path d="M18 15c2 12 2 28 1 38M46 15c-2 12-2 28-1 38" stroke="#fff" stroke-width="2" opacity=".25" fill="none"/></svg>`,
+  safari: `<svg viewBox="0 0 64 64"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7fbff"/><stop offset="1" stop-color="#c9dcf0"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#sg)"/><circle cx="32" cy="32" r="21" fill="#1d9bf0"/><circle cx="32" cy="32" r="17" fill="#eaf6ff"/><path d="M32 15 26 38l6-6 12-4z" fill="#ff3b30"/><path d="M32 49 38 26l-6 6-12 4z" fill="#b9c7d4"/><circle cx="32" cy="32" r="2.4" fill="#fff"/></svg>`,
+  mail: `<svg viewBox="0 0 64 64"><defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fc3ff"/><stop offset="1" stop-color="#0a84ff"/></linearGradient></defs><rect width="64" height="64" rx="14" fill="url(#mg)"/><rect x="12" y="19" width="40" height="26" rx="4" fill="#fff"/><path d="M12 22l20 14 20-14" stroke="#0a84ff" stroke-width="3" fill="none"/></svg>`,
+  notes: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f6d34b"/><rect x="0" y="0" width="64" height="14" fill="#f3c623"/><path d="M14 24h36M14 32h36M14 40h24M14 48h30" stroke="#b58a00" stroke-width="2.4" opacity=".55"/></svg>`,
+  calc: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#3a3a3f"/><rect x="11" y="10" width="42" height="14" rx="4" fill="#b9b9c0"/><g fill="#f2f2f5"><rect x="11" y="30" width="11" height="10" rx="2"/><rect x="26.5" y="30" width="11" height="10" rx="2"/><rect x="42" y="30" width="11" height="10" rx="2"/><rect x="11" y="44" width="11" height="10" rx="2"/><rect x="26.5" y="44" width="11" height="10" rx="2"/><rect x="42" y="44" width="11" height="10" rx="4" fill="#ff9f0a"/></g></svg>`,
+  photos: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#fff"/><g transform="translate(32 32)"><g fill="#ff3b30"><ellipse rx="7" ry="14" transform="rotate(0)"/></g><g fill="#ff9500"><ellipse rx="7" ry="14" transform="rotate(45)"/></g><g fill="#ffcc00"><ellipse rx="7" ry="14" transform="rotate(90)"/></g><g fill="#34c759"><ellipse rx="7" ry="14" transform="rotate(135)"/></g><g fill="#5ac8fa"><ellipse rx="7" ry="14" transform="rotate(180)"/></g><g fill="#007aff"><ellipse rx="7" ry="14" transform="rotate(225)"/></g><g fill="#af52de"><ellipse rx="7" ry="14" transform="rotate(270)"/></g><g fill="#ff2d55"><ellipse rx="7" ry="14" transform="rotate(315)"/></g></g><circle cx="32" cy="32" r="8" fill="#fff"/></svg>`,
+  settings: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#8e8e93"/><g fill="#e9e9ee"><path d="M32 20a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm0 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/><path d="M32 10l3 5 6-1 2 5 5 3-2 6 3 4-4 5 1 6-5 2-3 6-6-2-5 3-3-5-6-1-1-6-5-4 3-6-2-6 6-2 2-6 6 1z" opacity=".25"/></g></svg>`,
+  terminal: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1c1c1e"/><path d="M14 22l10 10-10 10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 42h20" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>`,
+  trash: `<svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="rgba(255,255,255,.16)"/><path d="M20 21h24M26 21v-4h12v4M23 21l2 28h14l2-28" stroke="#e6e6eb" stroke-width="2.6" fill="none" stroke-linejoin="round"/><path d="M28 28v14M36 28v14" stroke="#e6e6eb" stroke-width="2.2" opacity=".6"/></svg>`
+};
+const APPS = [
+  {id:'finder', name:'Finder', icon:ICONS.finder},
+  {id:'safari', name:'Safari', icon:ICONS.safari},
+  {id:'mail', name:'Mail', icon:ICONS.mail},
+  {id:'notes', name:'Notlar', icon:ICONS.notes},
+  {id:'calc', name:'Hesap Makinesi', icon:ICONS.calc},
+  {id:'photos', name:'Fotoğraflar', icon:ICONS.photos},
+  {id:'settings', name:'Sistem Ayarları', icon:ICONS.settings},
+  {id:'terminal', name:'Terminal', icon:ICONS.terminal}
+];
+const DOCK = ['finder','safari','mail','notes','calc','photos','settings','terminal'];
+
+/* ---------------- CLOCK ---------------- */
+function tick(){
+  const d = new Date();
+  const days = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  const mons = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  document.getElementById('clock').textContent =
+    `${days[d.getDay()]} ${d.getDate()} ${mons[d.getMonth()]} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+}
+tick(); setInterval(tick, 1000);
+
+/* ---------------- DOCK ---------------- */
+const dockEl = document.getElementById('dock');
+function renderDock(){
+  dockEl.innerHTML = DOCK.map(id=>{
+    const a = APPS.find(x=>x.id===id);
+    return `<div class="dock-item" data-app="${a.id}">${a.icon}<span class="dock-tip">${a.name}</span><span class="dot"></span></div>`;
+  }).join('') + `<div class="dock-sep"></div><div class="dock-item" data-app="trash">${ICONS.trash}<span class="dock-tip">Çöp</span></div>`;
+}
+renderDock();
+
+/* ---------------- LAUNCHPAD ---------------- */
+const lp = document.getElementById('launchpad');
+lp.innerHTML = APPS.map(a=>`<div class="lp-item" data-app="${a.id}">${a.icon}<span>${a.name}</span></div>`).join('');
+
+/* ---------------- WINDOW MANAGEMENT ---------------- */
+let zTop = 100;
+const wins = {
+  finder: document.getElementById('win-finder'),
+  notes: document.getElementById('win-notes'),
+  calc: document.getElementById('win-calc'),
+  safari: document.getElementById('win-safari')
+};
+const state = { finder:false, notes:false, calc:false, safari:false };
+
+function markRunning(id, on){
+  const d = document.querySelector(`.dock-item[data-app="${id}"]`);
+  if(d) d.classList.toggle('running', on);
+}
+function openWin(id){
+  const w = wins[id];
+  if(!w) return;
+  w.classList.add('open'); w.classList.remove('min');
+  w.style.zIndex = ++zTop;
+  state[id] = true; markRunning(id, true);
+}
+function closeWin(id){
+  const w = wins[id]; if(!w) return;
+  w.classList.remove('open','min');
+  state[id] = false; markRunning(id, false);
+}
+function minimize(id){ const w=wins[id]; if(!w) return; w.classList.add('min'); }
+
+function launch(id){
+  closeAllPopups();
+  if(wins[id]){ openWin(id); return; }
+  const app = APPS.find(a=>a.id===id);
+  toast(`${app ? app.name : 'Uygulama'} bu demoda pencere olarak yok`);
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('[data-app]');
+  if(t){ launch(t.dataset.app); return; }
+  const close = e.target.closest('[data-close]');
+  if(close){ closeWin(close.closest('.window').id.replace('win-','')); return; }
+  const min = e.target.closest('[data-min]');
+  if(min){ minimize(min.closest('.window').id.replace('win-','')); return; }
+  const max = e.target.closest('[data-max]');
+  if(max){ toggleMax(max.closest('.window')); return; }
+  if(!e.target.closest('.window')) closeCtx();
+});
+
+function toggleMax(w){
+  if(w.dataset.max==='1'){
+    w.style.left=w.dataset.l; w.style.top=w.dataset.t;
+    w.style.width=w.dataset.w; w.style.height=w.dataset.h;
+    w.dataset.max='0';
+  }else{
+    w.dataset.l=w.style.left; w.dataset.t=w.style.top;
+    w.dataset.w=w.style.width; w.dataset.h=w.style.height;
+    w.style.left='10px'; w.style.top='34px';
+    w.style.width='calc(100vw - 20px)'; w.style.height='calc(100vh - 110px)';
+    w.dataset.max='1';
+  }
+}
+
+/* Drag */
+document.querySelectorAll('[data-drag]').forEach(bar=>{
+  bar.addEventListener('pointerdown', e=>{
+    if(e.target.closest('.light')) return;
+    const w = bar.parentElement;
+    w.style.zIndex = ++zTop;
+    const r = w.getBoundingClientRect();
+    const ox = e.clientX - r.left, oy = e.clientY - r.top;
+    bar.setPointerCapture(e.pointerId);
+    const move = ev=>{
+      w.style.left = Math.max(-r.width+80, Math.min(ev.clientX-ox, innerWidth-80)) + 'px';
+      w.style.top = Math.max(0, Math.min(ev.clientY-oy, innerHeight-60)) + 'px';
+    };
+    const up = ()=>{ bar.removeEventListener('pointermove',move); bar.removeEventListener('pointerup',up); };
+    bar.addEventListener('pointermove', move);
+    bar.addEventListener('pointerup', up);
+  });
+});
+document.querySelectorAll('.window').forEach(w=>{
+  w.addEventListener('mousedown', ()=>{ w.style.zIndex = ++zTop; });
+});
+
+/* ---------------- CALCULATOR ---------------- */
+let calcVal='0', calcPrev=null, calcOp=null, calcNew=true;
+const out = document.getElementById('calcOut');
+function calcRender(){ out.textContent = calcVal.length>12 ? Number(calcVal).toExponential(5) : calcVal; }
+document.querySelector('.calc-keys').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const k = b.dataset.k;
+  if('0123456789'.includes(k)){
+    calcVal = (calcNew || calcVal==='0') ? k : calcVal+k;
+    calcNew=false;
+  } else if(k==='.'){
+    if(calcNew){ calcVal='0.'; calcNew=false; }
+    else if(!calcVal.includes('.')) calcVal+='.';
+  } else if(k==='ac'){ calcVal='0'; calcPrev=null; calcOp=null; calcNew=true; }
+  else if(k==='sign'){ calcVal = String(-parseFloat(calcVal)); }
+  else if(k==='pct'){ calcVal = String(parseFloat(calcVal)/100); }
+  else if(['+','-','*','/'].includes(k)){ calcPrev=parseFloat(calcVal); calcOp=k; calcNew=true; }
+  else if(k==='='){
+    if(calcOp && calcPrev!==null){
+      const b2=parseFloat(calcVal);
+      const r={'+':calcPrev+b2,'-':calcPrev-b2,'*':calcPrev*b2,'/':b2===0?NaN:calcPrev/b2}[calcOp];
+      calcVal = isFinite(r) ? String(Math.round(r*1e10)/1e10) : 'Hata';
+      calcOp=null; calcPrev=null; calcNew=true;
+    }
+  }
+  calcRender();
+});
+
+/* ---------------- SPOTLIGHT ---------------- */
+const spot = document.getElementById('spotlight');
+const spotInput = document.getElementById('spotInput');
+const spotResults = document.getElementById('spotResults');
+let spotSel = 0;
+function openSpot(){
+  spot.classList.add('open');
+  spotInput.value=''; spotSel=0; renderSpot('');
+  setTimeout(()=>spotInput.focus(),40);
+}
+function closeSpot(){ spot.classList.remove('open'); spotInput.blur(); }
+function renderSpot(q){
+  const list = APPS.filter(a=>a.name.toLowerCase().includes(q.toLowerCase()));
+  spotResults.innerHTML = list.map((a,i)=>`<div class="spot-row ${i===spotSel?'sel':''}" data-spot="${a.id}">${a.icon}<span>${a.name}</span><span class="rsub">Uygulama</span></div>`).join('') ||
+    `<div class="spot-row"><span>Sonuç yok</span></div>`;
+}
+spotInput.addEventListener('input', ()=>{ spotSel=0; renderSpot(spotInput.value); });
+spotInput.addEventListener('keydown', e=>{
+  const rows=[...spotResults.querySelectorAll('[data-spot]')];
+  if(e.key==='ArrowDown'){ e.preventDefault(); spotSel=Math.min(spotSel+1,rows.length-1); renderSpot(spotInput.value); }
+  if(e.key==='ArrowUp'){ e.preventDefault(); spotSel=Math.max(spotSel-1,0); renderSpot(spotInput.value); }
+  if(e.key==='Enter'){ const r=rows[spotSel]; if(r){ closeSpot(); launch(r.dataset.spot); } }
+  if(e.key==='Escape') closeSpot();
+});
+spotResults.addEventListener('click', e=>{
+  const r=e.target.closest('[data-spot]'); if(r){ closeSpot(); launch(r.dataset.spot); }
+});
+document.getElementById('spotBtn').addEventListener('click', openSpot);
+document.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){ e.preventDefault(); spot.classList.contains('open')?closeSpot():openSpot(); }
+  if(e.key==='Escape'){ closeSpot(); closeAllPopups(); }
+});
+
+/* ---------------- CONTROL CENTER ---------------- */
+const cc = document.getElementById('controlCenter');
+document.getElementById('controlBtn').addEventListener('click', e=>{
+  e.stopPropagation(); cc.classList.toggle('open');
+});
+cc.addEventListener('click', e=>e.stopPropagation());
+document.querySelectorAll('.sw').forEach(sw=>sw.addEventListener('click', ()=>sw.classList.toggle('on')));
+document.getElementById('brightness').addEventListener('input', e=>{
+  document.getElementById('desktop').style.filter = `brightness(${0.55 + e.target.value/140})`;
+});
+document.getElementById('darkSwitch').addEventListener('click', ()=>{
+  document.documentElement.style.setProperty('--text', '#f5f5f7');
+  toast('Koyu mod zaten açık');
+});
+function closeAllPopups(){ cc.classList.remove('open'); lp.classList.remove('open'); closeCtx(); }
+
+/* ---------------- APPLE MENU / LAUNCHPAD ---------------- */
+document.getElementById('appleBtn').addEventListener('click', e=>{
+  e.stopPropagation();
+  showCtx(e.clientX, 30, [
+    {t:'Bu Mac Hakkında', a:()=>toast('Aurora demo · Windows 11 üzerinde web kabuğu')},
+    {t:'Sistem Ayarları…', a:()=>launch('settings')},
+    {sep:true},
+    {t:'Launchpad', a:()=>lp.classList.add('open')},
+    {t:'Yeniden Başlat', a:()=>location.reload()},
+    {t:'Kapat', a:()=>toast('Demo kapanmaz, sekmeyi kapatabilirsin')}
+  ]);
+});
+document.getElementById('desktop').addEventListener('contextmenu', e=>{
+  e.preventDefault(); closeAllPopups();
+  showCtx(e.clientX, e.clientY, [
+    {t:'Yeni Klasör', a:()=>toast('Demo: klasör oluşturma kapalı')},
+    {t:'Bilgi Al', a:()=>toast('Aurora 0.1 · tarayıcıda çalışan kabuk')},
+    {sep:true},
+    {t:'Duvar Kağıdını Değiştir', a:cycleWall},
+    {t:'Görünümü Değiştir', a:()=>lp.classList.add('open')},
+    {sep:true},
+    {t:'Sistem Ayarları…', a:()=>launch('settings')}
+  ]);
+});
+
+/* ---------------- CONTEXT MENU ---------------- */
+const ctx = document.getElementById('ctx');
+function showCtx(x,y,items){
+  ctx.innerHTML = items.map((it,i)=> it.sep ? '<hr>' : `<button data-i="${i}">${it.t}</button>`).join('');
+  ctx.style.display='block';
+  ctx.style.left = Math.min(x, innerWidth-230)+'px';
+  ctx.style.top = Math.min(y, innerHeight-ctx.offsetHeight-10)+'px';
+  ctx.onclick = e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    const it=items[+b.dataset.i]; closeCtx(); it.a && it.a();
+  };
+  ctx._items = items;
+}
+function closeCtx(){ ctx.style.display='none'; }
+
+/* ---------------- WALLPAPER ---------------- */
+const walls = [
+  'radial-gradient(1200px 700px at 78% 18%, #ff8a5c 0%, transparent 55%), radial-gradient(900px 700px at 18% 22%, #6d5bd0 0%, transparent 60%), radial-gradient(1100px 800px at 52% 88%, #1f8fa8 0%, transparent 62%), linear-gradient(160deg,#1b1436 0%, #2a1d4a 35%, #43265a 60%, #7a3a56 100%)',
+  'radial-gradient(1000px 700px at 20% 20%, #2d6cdf 0%, transparent 60%), radial-gradient(900px 800px at 80% 30%, #7b2ff7 0%, transparent 55%), linear-gradient(160deg,#081029,#0f2547 50%,#123a5e 100%)',
+  'radial-gradient(1000px 700px at 70% 20%, #ffb36b 0%, transparent 55%), radial-gradient(900px 700px at 20% 70%, #ff5f6d 0%, transparent 55%), linear-gradient(150deg,#2b1055,#7597de 130%)',
+  'radial-gradient(900px 700px at 30% 25%, #52d6a3 0%, transparent 55%), radial-gradient(1000px 700px at 75% 70%, #2b7a78 0%, transparent 60%), linear-gradient(160deg,#0b1e26,#13383f 60%,#1d5c50 100%)'
+];
+let wallIdx = 0;
+function cycleWall(){ wallIdx=(wallIdx+1)%walls.length; document.getElementById('desktop').style.background = walls[wallIdx]; toast('Duvar kağıdı değişti'); }
+
+/* ---------------- TOAST ---------------- */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ---------------- STARTUP ---------------- */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>document.getElementById('boot').classList.add('done'), 1500);
+  setTimeout(()=>{ openWin('finder'); setTimeout(()=>openWin('safari'), 250); }, 2000);
+  document.getElementById('clock').title = 'Aurora demo';
+});
+</script>
+</body>
+</html>

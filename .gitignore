@@ -1,0 +1,11 @@
+successfully downloaded text file (SHA: abcc13e29b56e952dc98c6150796adee8d0965ea)
+# Kişisel yedekler ve geçici kayıtlar
+hazir/cursors-yedek.reg
+uygulama-log.txt
+eski-duvar-kagidi.txt
+
+# Üçüncü parti indirilen arşivler ve çıkarılmış ikili dosyalar
+indirmeler/
+hazir/WinXCorners/
+hazir/macOS-White-Windows/
+hazir/duvar-kagidi/
