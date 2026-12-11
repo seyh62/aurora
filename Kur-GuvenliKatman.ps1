@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: dd8d3b1e0152060a2a383d13e08b85354f1eeb6e)
 # Kur-GuvenliKatman.ps1
 # Apple hissi veren "guvenli katman": macOS imleci, duvar kagidi, hot corner, (opsiyonel) widgetlar.
 # KABUK (PearUI / Muelle) BURADA KURULMAZ. Kabuk secimi patrona ait, patron onaylayana kadar dokunma.

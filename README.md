@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: cae0cc9b14fe4aca500c4d37482f4adf48be22c2)
 # Aurora
 
 Windows 11 üzerinde macOS'un camlı, sade masaüstü deneyimini sunan tarayıcı tabanlı kabuk demosu ve geri alınabilir güvenli Windows kurulum katmanı.

@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: d3790a5dfbca6b043f9c0ea32028e298e022bf8e)
 # Güvenli katman: hazır dosyalar + test planı (Yeni ajan 1 — hammal)
 
 Bu klasör kurulum yapmadan, **hazır ve tersine çevrilebilir** parçalar sunar. Kabuk (PearUI/Muelle) kararı patrona ait; burada **kurulmaz**, sadece kurulmaya hazır bırakılır.

@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 20959033db63adebb3ebf4af122438470838ab91)
 # Geri-Al-GuvenliKatman.ps1
 # Guvenli katmani geri alir: macOS imleci cikar, WinXCorners kapatir/acilistan kaldirir, eski duvar kagitini dondurur.
 # Kullanim:

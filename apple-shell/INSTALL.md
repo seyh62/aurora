@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: ca05e874b17ebf329b06e5cdff18457584e8a921)
 # Aurora — Gerçek Windows Kurulumu
 
 Tarih: 2026-12-11

@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 90df93fc2e96e22a0017736f0cd755b8ae08ae9d)
 # Generate-DuvarKagidi.ps1
 # macOS tarzi basit gradient duvar kagitlari uretir (yerel, ag yok, telifsuz - kendimizin uretimine).
 param(

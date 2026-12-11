@@ -1,4 +1,3 @@
-successfully downloaded text file (SHA: 5c1b29a8e8f28c02bd029af4e18386774df92fdd)
 # Aurora: Apple görünümlü Windows
 
 Tarih: 2026-12-11
